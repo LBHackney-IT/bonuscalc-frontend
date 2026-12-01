@@ -6,11 +6,11 @@ describe('Viewing failed work orders', () => {
       cy.login('an.operative_manager')
     })
 
-    it('Denies access and does not show the page in the header', () => {
+    it('Redirects away from the page and does not show it in the header', () => {
       cy.visit('/failed-work-orders')
 
-      cy.url().should('contain', '/access-denied')
-      cy.contains('h1', 'Access denied')
+      // Users with other permissions are sent back to the home page
+      cy.url().should('contain', '/manage/weeks')
 
       cy.get('.lbh-header__links').should('not.contain', 'Failed work orders')
     })
