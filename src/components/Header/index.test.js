@@ -2,6 +2,7 @@ import { render } from '@testing-library/react'
 import Header from '../Header'
 import UserContext from '../UserContext'
 import { operativeManager } from 'factories/operative_manager'
+import { dataAdmin } from 'factories/data_admin'
 
 describe('Header', () => {
   const serviceName = 'DLO Bonus Scheme'
@@ -22,6 +23,53 @@ describe('Header', () => {
       expect(getByRole('link', { name: 'Manage Bonus' })).toBeInTheDocument()
       expect(getByRole('link', { name: 'Search' })).toBeInTheDocument()
       expect(getByRole('link', { name: 'Sign out' })).toBeInTheDocument()
+    })
+
+    it('should not show Failed work orders to users without data admin permissions', () => {
+      const { queryByText } = render(
+        <UserContext.Provider
+          value={{
+            user: operativeManager,
+          }}
+        >
+          <Header serviceName={serviceName} />
+        </UserContext.Provider>
+      )
+
+      expect(queryByText('Failed work orders')).not.toBeInTheDocument()
+    })
+
+    it('should link Failed work orders for data admins', () => {
+      const { getByRole } = render(
+        <UserContext.Provider
+          value={{
+            user: dataAdmin,
+          }}
+        >
+          <Header serviceName={serviceName} />
+        </UserContext.Provider>
+      )
+
+      expect(
+        getByRole('link', { name: 'Failed work orders' })
+      ).toBeInTheDocument()
+    })
+
+    it('should not link Failed work orders when it is the current page', () => {
+      const { getByText, queryByRole } = render(
+        <UserContext.Provider
+          value={{
+            user: dataAdmin,
+          }}
+        >
+          <Header serviceName={serviceName} currentPage="failed-work-orders" />
+        </UserContext.Provider>
+      )
+
+      expect(
+        queryByRole('link', { name: 'Failed work orders' })
+      ).not.toBeInTheDocument()
+      expect(getByText('Failed work orders')).toBeInTheDocument()
     })
 
     it('should not link Manage Bonus when it is the current page', () => {

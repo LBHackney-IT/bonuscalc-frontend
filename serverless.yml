@@ -46,6 +46,7 @@ functions:
       OPERATIVE_MANAGERS_GOOGLE_GROUPNAME: ${ssm:/dlo-bonus-scheme/${self:provider.stage}/operative-managers-group}
       WEEK_MANAGERS_GOOGLE_GROUPNAME: ${ssm:/dlo-bonus-scheme/${self:provider.stage}/week-managers-group}
       AUTHORISATION_MANAGERS_GOOGLE_GROUPNAME: ${ssm:/dlo-bonus-scheme/${self:provider.stage}/authorisation-managers-group}
+      DATA_ADMINS_GOOGLE_GROUPNAME: ${ssm:/dlo-bonus-scheme/${self:provider.stage}/data-admins-group}
       NEXT_PUBLIC_ENV_NAME: ${self:provider.stage}
       NODE_ENV: production
       NEXT_PUBLIC_NODE_ENV: production

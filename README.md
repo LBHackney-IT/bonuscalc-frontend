@@ -30,9 +30,9 @@ It's a [Next.js](https://nextjs.org) app styled with the [Hackney Design System]
 
 We only use two environments:
 
-| Environment | URL                                           |
-| ----------- | --------------------------------------------- |
-| Live        | https://dlo-bonus-scheme.hackney.gov.uk       |
+| Environment | URL                                             |
+| ----------- | ----------------------------------------------- |
+| Live        | https://dlo-bonus-scheme.hackney.gov.uk         |
 | Staging     | https://dlo-bonus-scheme-staging.hackney.gov.uk |
 
 ## Getting set up
@@ -73,15 +73,15 @@ Create your `.env` and `.env.test` files by copying `.env.sample` and `.env.test
 
 ### Authentication variables
 
-| Variable                                                                                                           | Purpose                                                                                       |
-| ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| `NEXTAUTH_URL`                                                                                                     | Public URL of the app, e.g. `http://localhost:5001` locally. Must match the Cognito callback. |
-| `NEXTAUTH_SECRET`                                                                                                  | Encrypts the session cookie. Generate with `openssl rand -base64 32`.                         |
-| `COGNITO_ISSUER`                                                                                                   | `https://cognito-idp.<region>.amazonaws.com/<user-pool-id>`                                   |
-| `COGNITO_DOMAIN`                                                                                                   | Hosted UI domain, used for sign out.                                                          |
-| `COGNITO_CLIENT_ID`                                                                                                | App client id.                                                                                |
-| `COGNITO_CLIENT_SECRET`                                                                                            | Optional. Leave unset for a public (PKCE only) app client.                                    |
-| `OPERATIVE_MANAGERS_GOOGLE_GROUPNAME`, `WEEK_MANAGERS_GOOGLE_GROUPNAME`, `AUTHORISATION_MANAGERS_GOOGLE_GROUPNAME` | Group names that map to each role.                                                            |
+| Variable                                                                                                                                           | Purpose                                                                                       |
+| -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `NEXTAUTH_URL`                                                                                                                                     | Public URL of the app, e.g. `http://localhost:5001` locally. Must match the Cognito callback. |
+| `NEXTAUTH_SECRET`                                                                                                                                  | Encrypts the session cookie. Generate with `openssl rand -base64 32`.                         |
+| `COGNITO_ISSUER`                                                                                                                                   | `https://cognito-idp.<region>.amazonaws.com/<user-pool-id>`                                   |
+| `COGNITO_DOMAIN`                                                                                                                                   | Hosted UI domain, used for sign out.                                                          |
+| `COGNITO_CLIENT_ID`                                                                                                                                | App client id.                                                                                |
+| `COGNITO_CLIENT_SECRET`                                                                                                                            | Optional. Leave unset for a public (PKCE only) app client.                                    |
+| `OPERATIVE_MANAGERS_GOOGLE_GROUPNAME`, `WEEK_MANAGERS_GOOGLE_GROUPNAME`, `AUTHORISATION_MANAGERS_GOOGLE_GROUPNAME`, `DATA_ADMINS_GOOGLE_GROUPNAME` | Group names that map to each role.                                                            |
 
 The Cognito app client needs `<NEXTAUTH_URL>/api/auth/callback/cognito` as an allowed callback URL and `<NEXTAUTH_URL>/login` as an allowed sign out URL.
 
