@@ -49,7 +49,10 @@ jobs:
       - checkout
       - node/install-packages:
           pkg-manager: yarn
-      - browser-tools/install_chrome
+      # Pinned because Cypress 13.17 fails with newer Chrome (158): "* is not a valid URL"
+      - browser-tools/install_chrome:
+          replace_existing: true
+          chrome_version: 141.0.7390.122
       - browser-tools/install_chromedriver
       - run:
           name: Force install
