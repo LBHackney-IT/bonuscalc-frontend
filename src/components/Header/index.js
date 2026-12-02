@@ -58,6 +58,12 @@ const Header = ({ serviceName, currentPage }) => {
                 ) : (
                   <a href="/search">Search</a>
                 )}
+                {user.hasDataAdminPermissions &&
+                  (currentPage == 'failed-work-orders' ? (
+                    <p>Failed work orders</p>
+                  ) : (
+                    <a href="/failed-work-orders">Failed work orders</a>
+                  ))}
                 <a href="/api/logout" id="signout">
                   Sign out
                 </a>

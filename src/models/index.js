@@ -1,6 +1,7 @@
 import BandApprover from './BandApprover'
 import BandChange from './BandChange'
 import BonusPeriod from './BonusPeriod'
+import FailedWorkOrderEvent from './FailedWorkOrderEvent'
 import Operative from './Operative'
 import OperativeProjection from './OperativeProjection'
 import OperativeSummary from './OperativeSummary'
@@ -20,6 +21,7 @@ export {
   BandApprover,
   BandChange,
   BonusPeriod,
+  FailedWorkOrderEvent,
   Operative,
   OperativeProjection,
   OperativeSummary,

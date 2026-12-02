@@ -35,6 +35,9 @@ const moduleExports = {
   swcMinify: true,
   headers: () => headers(),
   allowedDevOrigins: ['localdev.hackney.gov.uk'],
+  experimental: {
+    agentUpgrade: 'security',
+  },
 }
 
 module.exports = moduleExports

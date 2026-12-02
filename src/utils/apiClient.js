@@ -4,6 +4,7 @@ import { StatusCodes } from 'http-status-codes'
 import {
   BandChange,
   BonusPeriod,
+  FailedWorkOrderEvent,
   Operative,
   OperativeProjection,
   Timesheet,
@@ -212,6 +213,24 @@ export const useCurrentBonusPeriods = () => {
     bonusPeriods: data ? arrayMap(BonusPeriod, data) : null,
     isLoading: !error && !data,
     isError: error,
+  }
+}
+
+export const failedWorkOrderEventsUrl = () => {
+  return `/failed-work-order-events`
+}
+
+export const useFailedWorkOrderEvents = () => {
+  const { data, error, mutate } = useSWR(
+    failedWorkOrderEventsUrl(),
+    fetcher
+  )
+
+  return {
+    failedWorkOrderEvents: data ? arrayMap(FailedWorkOrderEvent, data) : null,
+    isLoading: !error && !data,
+    isError: error,
+    refresh: () => mutate(),
   }
 }
 

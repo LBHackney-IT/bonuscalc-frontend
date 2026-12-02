@@ -14,6 +14,7 @@ const GROUPS_BY_USER = {
     'OPERATIVE_MANAGERS_GOOGLE_GROUPNAME',
     'AUTHORISATION_MANAGERS_GOOGLE_GROUPNAME',
   ],
+  'a.data_admin': ['DATA_ADMINS_GOOGLE_GROUPNAME'],
 }
 
 // Display names, as shown on band change decisions and in the header
@@ -21,6 +22,7 @@ const NAMES_BY_USER = {
   'an.operative_manager': 'An Operative Manager',
   'a.week_manager': 'A Week Manager',
   'an.authorisations_manager': 'An Authorisations Manager',
+  'a.data_admin': 'A Data Admin',
 }
 
 // `cy.login()` without a user signs in as someone who is not a week manager,

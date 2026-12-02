@@ -1,0 +1,104 @@
+.bc-failed-work-orders {
+  // A row above the list with the filters on the left and the refresh button on the right
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: govuk-spacing(3);
+    margin-bottom: govuk-spacing(4);
+
+    & > * {
+      margin: 0;
+    }
+  }
+
+  &__list,
+  &__work-orders {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+  }
+
+  &__list {
+    gap: govuk-spacing(4);
+  }
+
+  &__work-orders {
+    gap: govuk-spacing(2);
+  }
+
+  &__operative {
+    display: grid;
+    gap: govuk-spacing(3);
+    margin: 0;
+    padding: govuk-spacing(4);
+    background-color: lbh-colour('lbh-grey-4');
+    border-radius: 4px;
+
+    & > * {
+      margin: 0;
+    }
+  }
+
+  &__operative-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: govuk-spacing(3);
+
+    h2 {
+      @include lbh-heading-h3;
+      margin: 0;
+    }
+  }
+
+  &__work-order {
+    display: grid;
+    gap: govuk-spacing(2);
+    margin: 0;
+    padding: govuk-spacing(3);
+    background-color: lbh-colour('lbh-white');
+    border-radius: 4px;
+
+    & > * {
+      margin: 0;
+    }
+  }
+
+  &__work-order-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: govuk-spacing(3);
+
+    h3 {
+      @include lbh-heading-h4;
+      margin: 0;
+    }
+
+    .govuk-tag {
+      margin: 0;
+    }
+  }
+
+  &__reason {
+    @include lbh-body-m;
+  }
+
+  &__details {
+    @include lbh-body-s;
+    color: lbh-colour('lbh-secondary-text');
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: govuk-spacing(4);
+    row-gap: govuk-spacing(1);
+
+    li {
+      margin: 0;
+    }
+  }
+}
