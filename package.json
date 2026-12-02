@@ -59,7 +59,7 @@
     "@testing-library/react": "15",
     "@testing-library/user-event": "14.5.2",
     "babel-jest": "30",
-    "cypress": "13",
+    "cypress": "14.5.4",
     "cypress-audit": "^1.0.0",
     "cypress-dotenv-flow": "^1.2.2",
     "eslint": "^10.9.1",

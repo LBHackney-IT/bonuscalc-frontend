@@ -49,17 +49,8 @@ jobs:
       - checkout
       - node/install-packages:
           pkg-manager: yarn
-      # Chrome is pinned because Cypress 13.17 fails with newer Chrome (158):
-      # "* is not a valid URL". Google's apt pool only keeps recent versions, so
-      # install from Chrome for Testing, which keeps old ones.
-      - run:
-          name: Install pinned Chrome
-          command: |
-            npx --yes @puppeteer/browsers@2.10.0 install chrome@141.0.7390.122 \
-              --path "$HOME/chrome" --install-deps
-            sudo ln -sf "$HOME/chrome/chrome/linux-141.0.7390.122/chrome-linux64/chrome" \
-              /usr/local/bin/google-chrome
-            google-chrome --version
+      - browser-tools/install_chrome
+      - browser-tools/install_chromedriver
       - run:
           name: Force install
           command: yarn cypress install --force
