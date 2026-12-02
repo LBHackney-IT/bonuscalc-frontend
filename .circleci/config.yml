@@ -61,6 +61,8 @@ jobs:
             export COGNITO_DOMAIN=https://dummy-cognito-domain.example.com
             export COGNITO_CLIENT_ID=dummy-client-id-for-e2e-tests
             export NEXTAUTH_URL=http://localhost:5001
+            # Temporary: find the request with a "*" URL that breaks the run
+            export DEBUG=cypress:server:*,cypress:proxy:*
             yarn e2e:audit
       - store_artifacts:
           path: cypress/screenshots
