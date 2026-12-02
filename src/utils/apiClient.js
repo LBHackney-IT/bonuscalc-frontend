@@ -221,12 +221,16 @@ export const failedWorkOrderEventsUrl = () => {
 }
 
 export const useFailedWorkOrderEvents = () => {
-  const { data, error } = useSWR(failedWorkOrderEventsUrl(), fetcher)
+  const { data, error, mutate } = useSWR(
+    failedWorkOrderEventsUrl(),
+    fetcher
+  )
 
   return {
     failedWorkOrderEvents: data ? arrayMap(FailedWorkOrderEvent, data) : null,
     isLoading: !error && !data,
     isError: error,
+    refresh: () => mutate(),
   }
 }
 

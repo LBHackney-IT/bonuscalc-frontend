@@ -1,5 +1,8 @@
 /// <reference types="cypress" />
 
+const operativeCard = (operativeId) =>
+  cy.contains('h2', `Operative ${operativeId}`).closest('li')
+
 describe('Viewing failed work orders', () => {
   context('When logged in without data admin permissions', () => {
     beforeEach(() => {
@@ -19,37 +22,54 @@ describe('Viewing failed work orders', () => {
   context('When logged in as a data admin', () => {
     beforeEach(() => {
       cy.login('a.data_admin')
-    })
 
-    it('Shows the failed work orders', () => {
       cy.intercept(
-        {
-          method: 'GET',
-          path: '/api/v1/failed-work-order-events',
-        },
+        { method: 'GET', path: '/api/v1/failed-work-order-events' },
         { statusCode: 200, fixture: 'failed-work-orders/events.json' }
       ).as('get_failed_work_order_events')
 
       cy.visit('/failed-work-orders')
       cy.wait('@get_failed_work_order_events')
+    })
 
+    it('Groups the unresolved errors by operative', () => {
       cy.contains('h1', 'Failed work orders')
 
-      cy.get('#failed-work-orders tbody tr').should('have.length', 2)
+      cy.get('#failed-work-orders > li').should('have.length', 2)
 
-      cy.get('#failed-work-orders tbody tr:nth-child(1)').within(() => {
-        cy.contains('td', '10003774')
-        cy.contains('td', '999999')
-        cy.contains('td', 'Operative not set up in bonus scheme')
-        cy.contains('td', 'Pending')
+      operativeCard('999999').within(() => {
+        cy.get('h3').should('have.length', 2)
+        cy.contains('h3', 'Work order 10003775')
+        cy.contains('h3', 'Work order 10003774')
+        cy.contains('Operative not set up in bonus scheme')
       })
 
-      cy.get('#failed-work-orders tbody tr:nth-child(2)').within(() => {
-        cy.contains('td', '10003773')
-        cy.contains('td', '123456')
-        cy.contains('td', 'No timesheet for the week closed')
-        cy.contains('td', 'Resolved')
+      // The resolved error is hidden by default
+      operativeCard('123456').within(() => {
+        cy.get('h3').should('have.length', 1)
+        cy.contains('h3', 'Work order 10003773')
       })
+
+      cy.contains('Work order 10003772').should('not.exist')
+    })
+
+    it('Filters the errors by status', () => {
+      cy.get('#status-filter').should('have.value', 'Pending')
+
+      cy.get('#status-filter').select('Any status')
+
+      operativeCard('123456').within(() => {
+        cy.get('h3').should('have.length', 2)
+        cy.contains('h3', 'Work order 10003772')
+          .closest('li')
+          .contains('Resolved')
+      })
+
+      cy.get('#status-filter').select('Resolved')
+
+      cy.get('#failed-work-orders > li').should('have.length', 1)
+      cy.contains('h3', 'Work order 10003772')
+      cy.contains('h3', 'Work order 10003773').should('not.exist')
     })
   })
 })

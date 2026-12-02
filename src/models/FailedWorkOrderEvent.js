@@ -25,6 +25,10 @@ export default class FailedWorkOrderEvent {
     return FAILURE_REASONS[this.failureReason] || this.failureReason
   }
 
+  get isPending() {
+    return this.status === 'Pending'
+  }
+
   get closedDate() {
     return this.closedAt?.format('DD/MM/YYYY')
   }
@@ -34,6 +38,12 @@ export default class FailedWorkOrderEvent {
   }
 
   // The operative has no page in bonus calc if they haven't been set up
+  get attemptsDescription() {
+    return this.attemptCount === 1
+      ? '1 attempt to retry'
+      : `${this.attemptCount} attempts to retry`
+  }
+
   get hasOperativePage() {
     return this.failureReason !== 'OperativeNotFound'
   }

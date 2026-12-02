@@ -1,4 +1,4 @@
-import { render, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import FailedWorkOrders from '.'
 import { FailedWorkOrderEvent } from '@/models'
 
@@ -20,6 +20,19 @@ const failedWorkOrderEvent = (overrides = {}) =>
     ...overrides,
   })
 
+const operativeHeadings = () =>
+  screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
+
+const workOrderHeadings = (container = document.body) =>
+  within(container)
+    .getAllByRole('heading', { level: 3 })
+    .map((h) => h.textContent)
+
+const operativeCard = (operativeId) =>
+  screen
+    .getByRole('heading', { level: 2, name: `Operative ${operativeId}` })
+    .closest('li')
+
 describe('FailedWorkOrders', () => {
   const originalRepairsHubUrl = process.env.NEXT_PUBLIC_REPAIRS_HUB_URL
 
@@ -33,57 +46,183 @@ describe('FailedWorkOrders', () => {
   })
 
   describe('when there are no failed work orders', () => {
-    it('shows a message instead of the table', () => {
-      const { getByText, queryByRole } = render(
-        <FailedWorkOrders failedWorkOrderEvents={[]} />
-      )
+    it('shows a message instead of the list', () => {
+      render(<FailedWorkOrders failedWorkOrderEvents={[]} />)
 
-      expect(getByText('There are no failed work orders.')).toBeInTheDocument()
-      expect(queryByRole('table')).not.toBeInTheDocument()
+      expect(
+        screen.getByText('There are no failed work orders.')
+      ).toBeInTheDocument()
+      expect(screen.queryByRole('list')).not.toBeInTheDocument()
     })
   })
 
-  describe('when there are failed work orders', () => {
-    it('shows a row for each failed work order', () => {
-      const { getAllByRole, queryByText } = render(
+  describe('grouping', () => {
+    it('groups related errors by operative', () => {
+      render(
         <FailedWorkOrders
           failedWorkOrderEvents={[
-            failedWorkOrderEvent({ id: 1, workOrderId: '10003773' }),
-            failedWorkOrderEvent({ id: 2, workOrderId: '10003774' }),
+            failedWorkOrderEvent({
+              id: 1,
+              operativeId: '111111',
+              workOrderId: '10000001',
+            }),
+            failedWorkOrderEvent({
+              id: 2,
+              operativeId: '222222',
+              workOrderId: '10000002',
+            }),
+            failedWorkOrderEvent({
+              id: 3,
+              operativeId: '111111',
+              workOrderId: '10000003',
+            }),
           ]}
         />
       )
 
-      // The header row plus one row per failed work order
-      expect(getAllByRole('row')).toHaveLength(3)
-      expect(
-        queryByText('There are no failed work orders.')
-      ).not.toBeInTheDocument()
+      expect(operativeHeadings()).toHaveLength(2)
+      expect(workOrderHeadings(operativeCard('111111'))).toEqual(
+        expect.arrayContaining(['Work order 10000001', 'Work order 10000003'])
+      )
+      expect(workOrderHeadings(operativeCard('222222'))).toEqual([
+        'Work order 10000002',
+      ])
     })
 
+    it('orders operatives and their work orders by the most recent failure', () => {
+      render(
+        <FailedWorkOrders
+          failedWorkOrderEvents={[
+            failedWorkOrderEvent({
+              id: 1,
+              operativeId: '111111',
+              workOrderId: '10000001',
+              lastFailedAt: '2026-11-01T09:00:00Z',
+            }),
+            failedWorkOrderEvent({
+              id: 2,
+              operativeId: '222222',
+              workOrderId: '10000002',
+              lastFailedAt: '2026-11-02T09:00:00Z',
+            }),
+            failedWorkOrderEvent({
+              id: 3,
+              operativeId: '111111',
+              workOrderId: '10000003',
+              lastFailedAt: '2026-11-03T09:00:00Z',
+            }),
+          ]}
+        />
+      )
+
+      expect(operativeHeadings()).toEqual([
+        'Operative 111111',
+        'Operative 222222',
+      ])
+      expect(workOrderHeadings(operativeCard('111111'))).toEqual([
+        'Work order 10000003',
+        'Work order 10000001',
+      ])
+    })
+  })
+
+  describe('filtering', () => {
+    const events = () => [
+      failedWorkOrderEvent({
+        id: 1,
+        operativeId: '111111',
+        workOrderId: '10000001',
+        status: 'Pending',
+      }),
+      failedWorkOrderEvent({
+        id: 2,
+        operativeId: '111111',
+        workOrderId: '10000002',
+        status: 'Resolved',
+      }),
+      failedWorkOrderEvent({
+        id: 3,
+        operativeId: '222222',
+        workOrderId: '10000003',
+        status: 'Resolved',
+      }),
+    ]
+
+    it('shows every status by default', () => {
+      render(<FailedWorkOrders failedWorkOrderEvents={events()} />)
+
+      expect(operativeHeadings()).toHaveLength(2)
+      expect(workOrderHeadings()).toHaveLength(3)
+    })
+
+    it('only shows pending errors when filtering by pending', () => {
+      render(
+        <FailedWorkOrders failedWorkOrderEvents={events()} status="Pending" />
+      )
+
+      expect(operativeHeadings()).toEqual(['Operative 111111'])
+      expect(workOrderHeadings()).toEqual(['Work order 10000001'])
+    })
+
+    it('only shows resolved errors when filtering by resolved', () => {
+      render(
+        <FailedWorkOrders failedWorkOrderEvents={events()} status="Resolved" />
+      )
+
+      expect(operativeHeadings()).toHaveLength(2)
+      expect(workOrderHeadings()).toEqual(
+        expect.arrayContaining(['Work order 10000002', 'Work order 10000003'])
+      )
+      expect(workOrderHeadings()).toHaveLength(2)
+    })
+
+    it('shows a message when no errors match the status', () => {
+      render(
+        <FailedWorkOrders
+          failedWorkOrderEvents={[failedWorkOrderEvent({ status: 'Resolved' })]}
+          status="Pending"
+        />
+      )
+
+      expect(
+        screen.getByText('There are no pending errors.')
+      ).toBeInTheDocument()
+    })
+  })
+
+  describe('details', () => {
     it('shows the details of the failed work order', () => {
-      const { getAllByRole } = render(
+      render(
         <FailedWorkOrders failedWorkOrderEvents={[failedWorkOrderEvent()]} />
       )
 
-      const row = getAllByRole('row')[1]
-      const cells = within(row).getAllByRole('cell')
+      expect(
+        screen.getByText('No timesheet for the week closed')
+      ).toBeInTheDocument()
+      expect(screen.getByText('Closed 09/11/2026')).toBeInTheDocument()
+      expect(
+        screen.getByText('Last failed 10/11/2026 09:30')
+      ).toBeInTheDocument()
+      expect(screen.getByText('2 attempts to retry')).toBeInTheDocument()
+      expect(screen.getByText('Pending')).toBeInTheDocument()
+    })
 
-      expect(cells[0]).toHaveTextContent('10003773')
-      expect(cells[1]).toHaveTextContent('123456')
-      expect(cells[2]).toHaveTextContent('No timesheet for the week closed')
-      expect(cells[3]).toHaveTextContent('09/11/2026')
-      expect(cells[4]).toHaveTextContent('10/11/2026 09:30')
-      expect(cells[5]).toHaveTextContent('2')
-      expect(cells[6]).toHaveTextContent('Pending')
+    it('shows when there is no closed date', () => {
+      render(
+        <FailedWorkOrders
+          failedWorkOrderEvents={[failedWorkOrderEvent({ closedAt: null })]}
+        />
+      )
+
+      expect(screen.getByText('No closed date')).toBeInTheDocument()
     })
 
     it('links the work order to Repairs Hub', () => {
-      const { getByRole } = render(
+      render(
         <FailedWorkOrders failedWorkOrderEvents={[failedWorkOrderEvent()]} />
       )
 
-      const link = getByRole('link', { name: '10003773' })
+      const link = screen.getByRole('link', { name: '10003773' })
 
       expect(link).toHaveAttribute(
         'href',
@@ -93,7 +232,7 @@ describe('FailedWorkOrders', () => {
     })
 
     it('links the operative to their page when they exist in bonus calc', () => {
-      const { getByRole } = render(
+      render(
         <FailedWorkOrders
           failedWorkOrderEvents={[
             failedWorkOrderEvent({ failureReason: 'TimesheetNotFound' }),
@@ -101,14 +240,14 @@ describe('FailedWorkOrders', () => {
         />
       )
 
-      expect(getByRole('link', { name: '123456' })).toHaveAttribute(
+      expect(screen.getByRole('link', { name: '123456' })).toHaveAttribute(
         'href',
         '/operatives/123456'
       )
     })
 
     it('does not link the operative when they have not been set up', () => {
-      const { getAllByRole, queryByRole } = render(
+      render(
         <FailedWorkOrders
           failedWorkOrderEvents={[
             failedWorkOrderEvent({ failureReason: 'OperativeNotFound' }),
@@ -116,24 +255,12 @@ describe('FailedWorkOrders', () => {
         />
       )
 
-      const operativeCell = within(getAllByRole('row')[1]).getAllByRole(
-        'cell'
-      )[1]
-
-      expect(operativeCell).toHaveTextContent('123456')
-      expect(queryByRole('link', { name: '123456' })).not.toBeInTheDocument()
-    })
-
-    it('shows a dash when there is no closed date', () => {
-      const { getAllByRole } = render(
-        <FailedWorkOrders
-          failedWorkOrderEvents={[failedWorkOrderEvent({ closedAt: null })]}
-        />
-      )
-
-      const closedCell = within(getAllByRole('row')[1]).getAllByRole('cell')[3]
-
-      expect(closedCell).toHaveTextContent('–')
+      expect(
+        screen.getByRole('heading', { level: 2, name: 'Operative 123456' })
+      ).toBeInTheDocument()
+      expect(
+        screen.queryByRole('link', { name: '123456' })
+      ).not.toBeInTheDocument()
     })
   })
 })

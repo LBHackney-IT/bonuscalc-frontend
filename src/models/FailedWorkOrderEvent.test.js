@@ -66,6 +66,34 @@ describe('FailedWorkOrderEvent', () => {
     })
   })
 
+  describe('.attemptsDescription', () => {
+    test('uses the singular for one attempt', () => {
+      expect(
+        new FailedWorkOrderEvent(attrs({ attemptCount: 1 })).attemptsDescription
+      ).toBe('1 attempt to retry')
+    })
+
+    test('uses the plural for more than one attempt', () => {
+      expect(
+        new FailedWorkOrderEvent(attrs({ attemptCount: 4 })).attemptsDescription
+      ).toBe('4 attempts to retry')
+    })
+  })
+
+  describe('.isPending', () => {
+    test('is true when the error has not been resolved', () => {
+      expect(
+        new FailedWorkOrderEvent(attrs({ status: 'Pending' })).isPending
+      ).toBe(true)
+    })
+
+    test('is false when the error has been resolved', () => {
+      expect(
+        new FailedWorkOrderEvent(attrs({ status: 'Resolved' })).isPending
+      ).toBe(false)
+    })
+  })
+
   describe('.hasOperativePage', () => {
     test('is false when the operative has not been set up', () => {
       expect(

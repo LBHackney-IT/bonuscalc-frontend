@@ -1,12 +1,23 @@
+import Button from '@/components/Button'
 import Spinner from '@/components/Spinner'
 import ErrorMessage from '@/components/ErrorMessage'
 import FailedWorkOrders from '@/components/FailedWorkOrders'
+import StatusFilter from '@/components/FailedWorkOrders/StatusFilter'
+import { useState } from 'react'
 import { useFailedWorkOrderEvents } from '@/utils/apiClient'
 import { DATA_ADMIN_ROLE } from '@/utils/user'
 
 const FailedWorkOrdersPage = () => {
-  const { failedWorkOrderEvents, isLoading, isError } =
+  const { failedWorkOrderEvents, isLoading, isError, refresh } =
     useFailedWorkOrderEvents()
+  const [status, setStatus] = useState('Pending')
+  const [isRefreshing, setIsRefreshing] = useState(false)
+
+  const onRefresh = async () => {
+    setIsRefreshing(true)
+    await refresh()
+    setIsRefreshing(false)
+  }
 
   return (
     <section className="bc-failed-work-orders govuk-!-margin-bottom-9">
@@ -15,14 +26,32 @@ const FailedWorkOrdersPage = () => {
         Work orders that could not be added to an operative’s timesheet.
       </p>
 
-      {isLoading && <Spinner />}
+      <div className="bc-failed-work-orders__toolbar">
+        <StatusFilter
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+        />
+
+        <Button
+          className="govuk-!-margin-0"
+          onClick={onRefresh}
+          disabled={isLoading || isRefreshing}
+        >
+          Refresh
+        </Button>
+      </div>
+
+      {(isLoading || isRefreshing) && <Spinner />}
 
       {isError && (
         <ErrorMessage description="Unable to fetch failed work orders" />
       )}
 
-      {failedWorkOrderEvents && (
-        <FailedWorkOrders failedWorkOrderEvents={failedWorkOrderEvents} />
+      {failedWorkOrderEvents && !isRefreshing && (
+        <FailedWorkOrders
+          failedWorkOrderEvents={failedWorkOrderEvents}
+          status={status}
+        />
       )}
     </section>
   )
