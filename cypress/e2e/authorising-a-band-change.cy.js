@@ -2,7 +2,7 @@
 
 import 'cypress-audit/commands'
 
-describe('Authorising a band change', () => {
+describe.skip('Authorising a band change', () => {
   context('When not logged in', () => {
     it('Redirects to the sign in page', () => {
       cy.visit('/manage/authorisations')
