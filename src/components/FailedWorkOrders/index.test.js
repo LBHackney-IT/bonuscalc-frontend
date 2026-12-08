@@ -165,15 +165,15 @@ describe('FailedWorkOrders', () => {
   })
 
   describe('retrying all', () => {
-    it('retries every pending work order, including hidden ones', async () => {
+    it('retries every pending and skipped work order, including hidden ones', async () => {
       retryFailedWorkOrderEvent.mockResolvedValue({ ok: true })
 
       render(
         <FailedWorkOrders
-          failedWorkOrderEvents={[1, 2, 3, 4].map((id) =>
+          failedWorkOrderEvents={[1, 2, 3, 4, 5].map((id) =>
             failedWorkOrderEvent({
               id,
-              status: id === 4 ? 'Skipped' : 'Pending',
+              status: { 4: 'Skipped', 5: 'Resolved' }[id] || 'Pending',
             })
           )}
         />
@@ -189,12 +189,12 @@ describe('FailedWorkOrders', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Reprocess' }))
 
       expect(screen.getByRole('status')).toHaveTextContent(
-        /3 of 3 work orders processed.*3 sent successfully/
+        /4 of 4 work orders processed.*4 sent successfully/
       )
       expect(screen.getByRole('status')).not.toHaveTextContent('failed')
       expect(
         retryFailedWorkOrderEvent.mock.calls.map(([id]) => id).sort()
-      ).toEqual([1, 2, 3])
+      ).toEqual([1, 2, 3, 4])
     })
   })
 
@@ -282,7 +282,7 @@ describe('FailedWorkOrders', () => {
       expect(workOrderHeadings()).toHaveLength(2)
     })
 
-    it('only shows skipped errors, without a retry, when filtering by skipped', () => {
+    it('only shows skipped errors, with a retry, when filtering by skipped', () => {
       render(
         <FailedWorkOrders
           failedWorkOrderEvents={[
@@ -298,7 +298,7 @@ describe('FailedWorkOrders', () => {
       )
 
       expect(workOrderHeadings()).toEqual(['Work order 10000004'])
-      expect(screen.queryByRole('button')).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument()
     })
 
     it('shows a message when no errors match the status', () => {

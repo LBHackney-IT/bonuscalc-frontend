@@ -68,7 +68,7 @@ const FailedWorkOrder = ({ event, onRetry }) => {
         <li>{event.attemptsDescription}</li>
       </ul>
 
-      {event.isPending && (
+      {event.canRetry && (
         <LinkButton onClick={() => onRetry([event])}>Retry</LinkButton>
       )}
     </li>
@@ -84,7 +84,7 @@ const Operative = ({ operativeId, events, onRetry }) => {
   // The most recent failure reflects whether the operative exists in bonus calc now
   const latest = events[0]
   const [showAll, setShowAll] = useState(false)
-  const pendingEvents = events.filter((event) => event.isPending)
+  const retryableEvents = events.filter((event) => event.canRetry)
   const visibleEvents = showAll
     ? events
     : events.slice(0, MAX_COLLAPSED_WORK_ORDERS)
@@ -108,8 +108,8 @@ const Operative = ({ operativeId, events, onRetry }) => {
         </p>
       </header>
 
-      {pendingEvents.length > 1 && (
-        <LinkButton onClick={() => onRetry(pendingEvents)}>
+      {retryableEvents.length > 1 && (
+        <LinkButton onClick={() => onRetry(retryableEvents)}>
           Retry all
         </LinkButton>
       )}
