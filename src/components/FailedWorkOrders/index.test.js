@@ -1,7 +1,12 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import FailedWorkOrders from '.'
+import { retryFailedWorkOrderEvent } from '@/utils/apiClient'
 import { FailedWorkOrderEvent } from '@/models'
+
+jest.mock('@/utils/apiClient', () => ({
+  retryFailedWorkOrderEvent: jest.fn(),
+}))
 
 const failedWorkOrderEvent = (overrides = {}) =>
   new FailedWorkOrderEvent({
@@ -157,6 +162,74 @@ describe('FailedWorkOrders', () => {
         screen.queryByRole('button', { name: 'Show all' })
       ).not.toBeInTheDocument()
     })
+  })
+
+  describe('retrying all', () => {
+    it('retries every pending work order, including hidden ones', async () => {
+      retryFailedWorkOrderEvent.mockResolvedValue({ ok: true })
+
+      render(
+        <FailedWorkOrders
+          failedWorkOrderEvents={[1, 2, 3, 4].map((id) =>
+            failedWorkOrderEvent({
+              id,
+              status: id === 4 ? 'Skipped' : 'Pending',
+            })
+          )}
+        />
+      )
+
+      await userEvent.click(screen.getByRole('button', { name: 'Retry all' }))
+
+      expect(
+        screen.getByRole('heading', { name: 'Reprocess work orders' })
+      ).toBeInTheDocument()
+      expect(retryFailedWorkOrderEvent).not.toHaveBeenCalled()
+
+      await userEvent.click(screen.getByRole('button', { name: 'Reprocess' }))
+
+      expect(screen.getByRole('status')).toHaveTextContent(
+        /3 of 3 work orders processed.*3 sent successfully/
+      )
+      expect(screen.getByRole('status')).not.toHaveTextContent('failed')
+      expect(
+        retryFailedWorkOrderEvent.mock.calls.map(([id]) => id).sort()
+      ).toEqual([1, 2, 3])
+    })
+  })
+
+  describe('retrying one', () => {
+    it('shows the error in the popup until it is closed', async () => {
+      retryFailedWorkOrderEvent.mockResolvedValue({
+        ok: false,
+        error: 'Still broken',
+      })
+      render(
+        <FailedWorkOrders failedWorkOrderEvents={[failedWorkOrderEvent()]} />
+      )
+
+      await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
+      await userEvent.click(screen.getByRole('button', { name: 'Reprocess' }))
+
+      expect(screen.getByText(/10003773: Still broken/)).toBeInTheDocument()
+
+      await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+  })
+
+  it('closes the popup when clicking outside it', async () => {
+    render(
+      <FailedWorkOrders failedWorkOrderEvents={[failedWorkOrderEvent()]} />
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
+
+    await userEvent.click(screen.getByText(/will likely fail again/))
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('dialog'))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   describe('filtering', () => {

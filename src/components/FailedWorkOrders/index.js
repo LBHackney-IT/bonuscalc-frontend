@@ -2,12 +2,9 @@ import cx from 'classnames'
 import Link from 'next/link'
 import PropTypes from 'prop-types'
 import { useState } from 'react'
-import Button from '@/components/Button'
 import LinkButton from '@/components/LinkButton'
-import Spinner from '@/components/Spinner'
-import ErrorMessage from '@/components/ErrorMessage'
-import { retryFailedWorkOrderEvent } from '@/utils/apiClient'
 import { ANY_STATUS } from './StatusFilter'
+import ReprocessDialog from './ReprocessDialog'
 
 const MAX_COLLAPSED_WORK_ORDERS = 2
 
@@ -36,41 +33,7 @@ const groupByOperative = (events) => {
   }))
 }
 
-const RetryButton = ({ event }) => {
-  const [isRetrying, setIsRetrying] = useState(false)
-  const [error, setError] = useState(null)
-
-  const onRetry = async () => {
-    setIsRetrying(true)
-    setError(null)
-
-    const result = await retryFailedWorkOrderEvent(event.id)
-
-    // On success the list is refreshed and this event is no longer pending
-    if (!result.ok) setError(result.error)
-    setIsRetrying(false)
-  }
-
-  return (
-    <div className="bc-failed-work-orders__retry">
-      <Button
-        className="govuk-!-margin-0 lbh-button--secondary"
-        onClick={onRetry}
-        disabled={isRetrying}
-      >
-        Retry
-      </Button>
-      {isRetrying && <Spinner />}
-      {error && <ErrorMessage description={error} />}
-    </div>
-  )
-}
-
-RetryButton.propTypes = {
-  event: PropTypes.object.isRequired,
-}
-
-const FailedWorkOrder = ({ event }) => {
+const FailedWorkOrder = ({ event, onRetry }) => {
   const repairsHubUrl = process.env.NEXT_PUBLIC_REPAIRS_HUB_URL
 
   return (
@@ -105,15 +68,23 @@ const FailedWorkOrder = ({ event }) => {
         <li>{event.attemptsDescription}</li>
       </ul>
 
-      {event.isPending && <RetryButton event={event} />}
+      {event.isPending && (
+        <LinkButton onClick={() => onRetry([event])}>Retry</LinkButton>
+      )}
     </li>
   )
 }
 
-const Operative = ({ operativeId, events }) => {
+FailedWorkOrder.propTypes = {
+  event: PropTypes.object.isRequired,
+  onRetry: PropTypes.func.isRequired,
+}
+
+const Operative = ({ operativeId, events, onRetry }) => {
   // The most recent failure reflects whether the operative exists in bonus calc now
   const latest = events[0]
   const [showAll, setShowAll] = useState(false)
+  const pendingEvents = events.filter((event) => event.isPending)
   const visibleEvents = showAll
     ? events
     : events.slice(0, MAX_COLLAPSED_WORK_ORDERS)
@@ -137,9 +108,15 @@ const Operative = ({ operativeId, events }) => {
         </p>
       </header>
 
+      {pendingEvents.length > 1 && (
+        <LinkButton onClick={() => onRetry(pendingEvents)}>
+          Retry all
+        </LinkButton>
+      )}
+
       <ol className="bc-failed-work-orders__work-orders">
         {visibleEvents.map((event) => (
-          <FailedWorkOrder key={event.id} event={event} />
+          <FailedWorkOrder key={event.id} event={event} onRetry={onRetry} />
         ))}
       </ol>
 
@@ -156,9 +133,8 @@ const Operative = ({ operativeId, events }) => {
 }
 
 const FailedWorkOrders = ({ failedWorkOrderEvents, status = ANY_STATUS }) => {
-  if (failedWorkOrderEvents.length === 0) {
-    return <p className="lbh-body-m">There are no failed work orders.</p>
-  }
+  // Held here so the popup stays open as processed events leave the list
+  const [eventsToRetry, setEventsToRetry] = useState(null)
 
   const visibleEvents =
     status === ANY_STATUS
@@ -167,13 +143,16 @@ const FailedWorkOrders = ({ failedWorkOrderEvents, status = ANY_STATUS }) => {
 
   return (
     <>
-      {visibleEvents.length > 0 ? (
+      {failedWorkOrderEvents.length === 0 ? (
+        <p className="lbh-body-m">There are no failed work orders.</p>
+      ) : visibleEvents.length > 0 ? (
         <ol className="bc-failed-work-orders__list" id="failed-work-orders">
           {groupByOperative(visibleEvents).map(({ operativeId, events }) => (
             <Operative
               key={operativeId}
               operativeId={operativeId}
               events={events}
+              onRetry={setEventsToRetry}
             />
           ))}
         </ol>
@@ -181,6 +160,13 @@ const FailedWorkOrders = ({ failedWorkOrderEvents, status = ANY_STATUS }) => {
         <p className="lbh-body-m">
           There are no {status.toLowerCase()} errors.
         </p>
+      )}
+
+      {eventsToRetry && (
+        <ReprocessDialog
+          events={eventsToRetry}
+          onClose={() => setEventsToRetry(null)}
+        />
       )}
     </>
   )
