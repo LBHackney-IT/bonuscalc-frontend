@@ -282,6 +282,25 @@ describe('FailedWorkOrders', () => {
       expect(workOrderHeadings()).toHaveLength(2)
     })
 
+    it('only shows skipped errors, without a retry, when filtering by skipped', () => {
+      render(
+        <FailedWorkOrders
+          failedWorkOrderEvents={[
+            ...events(),
+            failedWorkOrderEvent({
+              id: 4,
+              workOrderId: '10000004',
+              status: 'Skipped',
+            }),
+          ]}
+          status="Skipped"
+        />
+      )
+
+      expect(workOrderHeadings()).toEqual(['Work order 10000004'])
+      expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    })
+
     it('shows a message when no errors match the status', () => {
       render(
         <FailedWorkOrders
