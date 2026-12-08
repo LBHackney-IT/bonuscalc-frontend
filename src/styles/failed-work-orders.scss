@@ -44,6 +44,10 @@
     background-color: lbh-colour('lbh-grey-4');
     border-radius: 4px;
 
+    & > button {
+      justify-self: start;
+    }
+
     & > * {
       margin: 0;
     }

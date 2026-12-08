@@ -3,10 +3,13 @@ import Link from 'next/link'
 import PropTypes from 'prop-types'
 import { useState } from 'react'
 import Button from '@/components/Button'
+import LinkButton from '@/components/LinkButton'
 import Spinner from '@/components/Spinner'
 import ErrorMessage from '@/components/ErrorMessage'
 import { retryFailedWorkOrderEvent } from '@/utils/apiClient'
 import { ANY_STATUS } from './StatusFilter'
+
+const MAX_COLLAPSED_WORK_ORDERS = 2
 
 const STATUS_TAG_CLASSES = {
   Resolved: 'govuk-tag--green',
@@ -110,6 +113,10 @@ const FailedWorkOrder = ({ event }) => {
 const Operative = ({ operativeId, events }) => {
   // The most recent failure reflects whether the operative exists in bonus calc now
   const latest = events[0]
+  const [showAll, setShowAll] = useState(false)
+  const visibleEvents = showAll
+    ? events
+    : events.slice(0, MAX_COLLAPSED_WORK_ORDERS)
 
   return (
     <li className="bc-failed-work-orders__operative">
@@ -124,13 +131,26 @@ const Operative = ({ operativeId, events }) => {
             operativeId
           )}
         </h2>
+        <p className="lbh-body-s govuk-!-margin-0">
+          Showing {visibleEvents.length} of {events.length}{' '}
+          {events.length === 1 ? 'work order' : 'work orders'}
+        </p>
       </header>
 
       <ol className="bc-failed-work-orders__work-orders">
-        {events.map((event) => (
+        {visibleEvents.map((event) => (
           <FailedWorkOrder key={event.id} event={event} />
         ))}
       </ol>
+
+      {events.length > MAX_COLLAPSED_WORK_ORDERS && (
+        <LinkButton
+          onClick={() => setShowAll(!showAll)}
+          aria-expanded={showAll}
+        >
+          {showAll ? 'Show fewer' : 'Show all'}
+        </LinkButton>
+      )}
     </li>
   )
 }

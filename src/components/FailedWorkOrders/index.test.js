@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import FailedWorkOrders from '.'
 import { FailedWorkOrderEvent } from '@/models'
 
@@ -123,6 +124,38 @@ describe('FailedWorkOrders', () => {
         'Work order 10000003',
         'Work order 10000001',
       ])
+    })
+  })
+
+  describe('operatives with many work orders', () => {
+    const events = (count) =>
+      Array.from({ length: count }, (_, i) =>
+        failedWorkOrderEvent({ id: i + 1, workOrderId: `1000000${i + 1}` })
+      )
+
+    it('only shows two until show all is clicked', async () => {
+      render(<FailedWorkOrders failedWorkOrderEvents={events(5)} />)
+
+      expect(workOrderHeadings()).toHaveLength(2)
+      expect(screen.getByText('Showing 2 of 5 work orders')).toBeInTheDocument()
+
+      await userEvent.click(screen.getByRole('button', { name: 'Show all' }))
+
+      expect(workOrderHeadings()).toHaveLength(5)
+      expect(screen.getByText('Showing 5 of 5 work orders')).toBeInTheDocument()
+
+      await userEvent.click(screen.getByRole('button', { name: 'Show fewer' }))
+
+      expect(workOrderHeadings()).toHaveLength(2)
+    })
+
+    it('has no show all button for two or fewer', () => {
+      render(<FailedWorkOrders failedWorkOrderEvents={events(2)} />)
+
+      expect(screen.getByText('Showing 2 of 2 work orders')).toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', { name: 'Show all' })
+      ).not.toBeInTheDocument()
     })
   })
 

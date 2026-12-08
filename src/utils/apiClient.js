@@ -220,6 +220,28 @@ export const failedWorkOrderEventsUrl = () => {
   return `/failed-work-order-events`
 }
 
+// TEMP: fake events to preview long lists. Remove before committing.
+const exampleEvents = (operativeId, count) =>
+  Array.from({ length: count }, (_, i) => ({
+    id: Number(operativeId) * 100 + i,
+    workOrderId: String(Number(operativeId) * 100 + i),
+    operativeId,
+    failureReason: 'TimesheetNotFound',
+    errorMessage: 'Example error',
+    closedAt: `2026-11-${String(i + 1).padStart(2, '0')}T12:00:00Z`,
+    status: 'Pending',
+    attemptCount: 1,
+    firstFailedAt: `2026-11-${String(i + 1).padStart(2, '0')}T12:05:00Z`,
+    lastFailedAt: `2026-11-${String(i + 1).padStart(2, '0')}T12:05:00Z`,
+    resolvedAt: null,
+    resolvedBy: null,
+  }))
+
+const EXAMPLE_EVENTS = [
+  ...exampleEvents('900010', 10),
+  ...exampleEvents('900020', 20),
+]
+
 export const useFailedWorkOrderEvents = () => {
   const { data, error, mutate } = useSWR(
     failedWorkOrderEventsUrl(),
@@ -227,7 +249,9 @@ export const useFailedWorkOrderEvents = () => {
   )
 
   return {
-    failedWorkOrderEvents: data ? arrayMap(FailedWorkOrderEvent, data) : null,
+    failedWorkOrderEvents: data
+      ? arrayMap(FailedWorkOrderEvent, [...data, ...EXAMPLE_EVENTS]) // TEMP
+      : null,
     isLoading: !error && !data,
     isError: error,
     refresh: () => mutate(),
