@@ -14,15 +14,15 @@ describe('StatusFilter', () => {
     )
   })
 
-  it('offers any status, pending and resolved', () => {
+  it('offers any status, pending, resolved and skipped', () => {
     render(<StatusFilter value={ANY_STATUS} onChange={jest.fn()} />)
 
     expect(
       screen.getAllByRole('option').map((option) => option.textContent)
-    ).toEqual(['Any status', 'Pending', 'Resolved'])
+    ).toEqual(['Any status', 'Pending', 'Resolved', 'Skipped'])
   })
 
-  it.each(['Pending', 'Resolved'])(
+  it.each(['Pending', 'Resolved', 'Skipped'])(
     'calls onChange when %s is selected',
     async (status) => {
       const onChange = jest.fn((e) => e.target.value)
