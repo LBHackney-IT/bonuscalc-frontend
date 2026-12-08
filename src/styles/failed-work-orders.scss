@@ -13,6 +13,13 @@
     }
   }
 
+  &__retry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: govuk-spacing(3);
+  }
+
   &__list,
   &__work-orders {
     list-style: none;

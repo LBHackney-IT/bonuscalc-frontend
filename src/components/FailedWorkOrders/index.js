@@ -1,10 +1,16 @@
 import cx from 'classnames'
 import Link from 'next/link'
 import PropTypes from 'prop-types'
+import { useState } from 'react'
+import Button from '@/components/Button'
+import Spinner from '@/components/Spinner'
+import ErrorMessage from '@/components/ErrorMessage'
+import { retryFailedWorkOrderEvent } from '@/utils/apiClient'
 import { ANY_STATUS } from './StatusFilter'
 
 const STATUS_TAG_CLASSES = {
   Resolved: 'govuk-tag--green',
+  Skipped: 'govuk-tag--grey',
 }
 
 // Groups the events by operative. Operatives are ordered by their most recent
@@ -25,6 +31,40 @@ const groupByOperative = (events) => {
     operativeId,
     events,
   }))
+}
+
+const RetryButton = ({ event }) => {
+  const [isRetrying, setIsRetrying] = useState(false)
+  const [error, setError] = useState(null)
+
+  const onRetry = async () => {
+    setIsRetrying(true)
+    setError(null)
+
+    const result = await retryFailedWorkOrderEvent(event.id)
+
+    // On success the list is refreshed and this event is no longer pending
+    if (!result.ok) setError(result.error)
+    setIsRetrying(false)
+  }
+
+  return (
+    <div className="bc-failed-work-orders__retry">
+      <Button
+        className="govuk-!-margin-0 lbh-button--secondary"
+        onClick={onRetry}
+        disabled={isRetrying}
+      >
+        Retry
+      </Button>
+      {isRetrying && <Spinner />}
+      {error && <ErrorMessage description={error} />}
+    </div>
+  )
+}
+
+RetryButton.propTypes = {
+  event: PropTypes.object.isRequired,
 }
 
 const FailedWorkOrder = ({ event }) => {
@@ -61,6 +101,8 @@ const FailedWorkOrder = ({ event }) => {
         <li>Last failed {event.lastFailedDate}</li>
         <li>{event.attemptsDescription}</li>
       </ul>
+
+      {event.isPending && <RetryButton event={event} />}
     </li>
   )
 }
