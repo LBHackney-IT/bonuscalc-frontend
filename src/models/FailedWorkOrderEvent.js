@@ -25,8 +25,8 @@ export default class FailedWorkOrderEvent {
     return FAILURE_REASONS[this.failureReason] || this.failureReason
   }
 
-  get isPending() {
-    return this.status === 'Pending'
+  get canRetry() {
+    return this.status === 'Pending' || this.status === 'Skipped'
   }
 
   get closedDate() {

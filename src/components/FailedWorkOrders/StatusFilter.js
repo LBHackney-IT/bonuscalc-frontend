@@ -6,6 +6,7 @@ const OPTIONS = [
   { value: ANY_STATUS, label: 'Any status' },
   { value: 'Pending', label: 'Pending' },
   { value: 'Resolved', label: 'Resolved' },
+  { value: 'Skipped', label: 'Skipped' },
 ]
 
 const StatusFilter = ({ value, onChange }) => (

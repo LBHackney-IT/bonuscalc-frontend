@@ -80,16 +80,14 @@ describe('FailedWorkOrderEvent', () => {
     })
   })
 
-  describe('.isPending', () => {
-    test('is true when the error has not been resolved', () => {
-      expect(
-        new FailedWorkOrderEvent(attrs({ status: 'Pending' })).isPending
-      ).toBe(true)
+  describe('.canRetry', () => {
+    it.each(['Pending', 'Skipped'])('is true for %s events', (status) => {
+      expect(new FailedWorkOrderEvent(attrs({ status })).canRetry).toBe(true)
     })
 
-    test('is false when the error has been resolved', () => {
+    it('is false for Resolved events', () => {
       expect(
-        new FailedWorkOrderEvent(attrs({ status: 'Resolved' })).isPending
+        new FailedWorkOrderEvent(attrs({ status: 'Resolved' })).canRetry
       ).toBe(false)
     })
   })

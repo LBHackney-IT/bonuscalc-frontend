@@ -37,6 +37,10 @@
     background-color: lbh-colour('lbh-grey-4');
     border-radius: 4px;
 
+    & > button {
+      justify-self: start;
+    }
+
     & > * {
       margin: 0;
     }
@@ -61,6 +65,10 @@
     padding: govuk-spacing(3);
     background-color: lbh-colour('lbh-white');
     border-radius: 4px;
+
+    & > button {
+      justify-self: start;
+    }
 
     & > * {
       margin: 0;
@@ -101,4 +109,39 @@
       margin: 0;
     }
   }
+}
+
+.bc-failed-work-orders__dialog {
+  width: calc(100% - #{govuk-spacing(6)});
+  max-width: 36rem;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+
+  &::backdrop {
+    background-color: rgba(0, 0, 0, 0.6);
+  }
+}
+
+.bc-failed-work-orders__dialog-content {
+  padding: govuk-spacing(5);
+}
+
+.bc-failed-work-orders__dialog-actions {
+  display: flex;
+  align-items: baseline;
+  gap: govuk-spacing(4);
+  margin-top: govuk-spacing(4);
+
+  & > * {
+    margin: 0;
+  }
+}
+
+.bc-failed-work-orders__dialog-progress {
+  padding: govuk-spacing(3);
+  background-color: lbh-colour('lbh-grey-4');
+  border: 1px solid lbh-colour('lbh-grey-2');
+  border-radius: 4px;
 }

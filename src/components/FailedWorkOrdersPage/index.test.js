@@ -162,6 +162,26 @@ describe('FailedWorkOrdersPage', () => {
     })
   })
 
+  it('keeps the popup open when the retried work order leaves the list', async () => {
+    client.post.mockResolvedValueOnce({ status: 200 })
+    respondWith(pending)
+    // Retrying refreshes the shared SWR cache, as used by the app
+    render(<FailedWorkOrdersPage />)
+    await screen.findByRole('heading', { level: 3, name: /10000001/ })
+
+    respondWith({ ...pending, status: 'Resolved' })
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Reprocess' }))
+
+    expect(
+      await screen.findByText('There are no pending errors.')
+    ).toBeInTheDocument()
+    expect(client.post).toHaveBeenCalledWith(
+      '/failed-work-order-events/1/retry'
+    )
+    expect(screen.getByRole('dialog')).toHaveTextContent('1 sent successfully')
+  })
+
   describe('filtering by status', () => {
     it('only shows pending errors by default', async () => {
       respondWith(pending, resolved)

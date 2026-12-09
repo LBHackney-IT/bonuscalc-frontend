@@ -234,6 +234,28 @@ export const useFailedWorkOrderEvents = () => {
   }
 }
 
+export const retryFailedWorkOrderEventUrl = (id) => {
+  return `/failed-work-order-events/${id}/retry`
+}
+
+// Resolves to { ok: true } or { ok: false, error: <message> }
+export const retryFailedWorkOrderEvent = async (id) => {
+  try {
+    await client.post(retryFailedWorkOrderEventUrl(id))
+    await mutate(failedWorkOrderEventsUrl())
+
+    return { ok: true }
+  } catch (error) {
+    const data = error.response?.data
+    const message =
+      (typeof data === 'object' && (data?.detail || data?.title)) ||
+      (error.response?.status === 404 ? 'Failed event not found' : null) ||
+      'Unable to retry this work order'
+
+    return { ok: false, error: message }
+  }
+}
+
 export const operativeProjectionsUrl = () => {
   return `/band-changes/projected`
 }
