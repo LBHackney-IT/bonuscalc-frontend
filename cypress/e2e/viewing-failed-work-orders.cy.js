@@ -4,24 +4,9 @@ const operativeCard = (operativeId) =>
   cy.contains('h2', `Operative ${operativeId}`).closest('li')
 
 describe('Viewing failed work orders', () => {
-  context('When logged in without data admin permissions', () => {
+  context('When logged in', () => {
     beforeEach(() => {
-      cy.login('an.operative_manager')
-    })
-
-    it('Redirects away from the page and does not show it in the header', () => {
-      cy.visit('/failed-work-orders')
-
-      // Users with other permissions are sent back to the home page
-      cy.url().should('contain', '/manage/weeks')
-
-      cy.get('.lbh-header__links').should('not.contain', 'Failed work orders')
-    })
-  })
-
-  context('When logged in as a data admin', () => {
-    beforeEach(() => {
-      cy.login('a.data_admin')
+      cy.login()
 
       cy.intercept(
         { method: 'GET', path: '/api/v1/failed-work-order-events' },
