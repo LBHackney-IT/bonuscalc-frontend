@@ -38,6 +38,17 @@ describe('FailedWorkOrdersAlert', () => {
     client.get.mockReset()
   })
 
+  it('requests the failed work order events', async () => {
+    client.get.mockResolvedValueOnce({ status: 200, data: [] })
+
+    renderAlert()
+
+    await waitFor(() =>
+      expect(client.get).toHaveBeenCalledWith('/failed-work-order-events')
+    )
+    expect(client.get).toHaveBeenCalledTimes(1)
+  })
+
   it('shows the alert when there are pending work orders', async () => {
     client.get.mockResolvedValueOnce({
       status: 200,
