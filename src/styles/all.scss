@@ -91,6 +91,29 @@ $govuk-grid-widths: (
   }
 }
 
+$header-link-gap-x: govuk-spacing(3);
+
+.lbh-header .lbh-header__main {
+  padding-top: 12px;
+}
+
+.lbh-header__links {
+  margin-left: -$header-link-gap-x;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-content: center;
+  text-align: left;
+
+  a,
+  p {
+    margin-top: 0;
+    padding: 0;
+    margin-left: $header-link-gap-x;
+    white-space: nowrap;
+  }
+}
+
 .lbh-main-wrapper {
   @include govuk-media-query($media-type: print) {
     padding-top: 0 !important;

@@ -2,6 +2,7 @@ import cx from 'classnames'
 import PropTypes from 'prop-types'
 import Link from 'next/link'
 import ErrorMessage from '@/components/ErrorMessage'
+import FailedWorkOrdersAlert from '@/components/FailedWorkOrdersAlert'
 import Spinner from '@/components/Spinner'
 import { useAuthorisations } from '@/utils/apiClient'
 
@@ -82,6 +83,7 @@ const ManagePage = ({ user, section, children }) => {
       <div className="govuk-grid-row">
         <div className="govuk-grid-column-one-fifth">
           <Menu section={section} user={user} />
+          {section === 'weeks' && <FailedWorkOrdersAlert />}
         </div>
         <div className="govuk-grid-column-four-fifths">{children}</div>
       </div>

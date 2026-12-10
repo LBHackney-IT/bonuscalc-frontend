@@ -2,7 +2,6 @@ import { render } from '@testing-library/react'
 import Header from '../Header'
 import UserContext from '../UserContext'
 import { operativeManager } from 'factories/operative_manager'
-import { dataAdmin } from 'factories/data_admin'
 
 describe('Header', () => {
   const serviceName = 'DLO Bonus Scheme'
@@ -25,25 +24,11 @@ describe('Header', () => {
       expect(getByRole('link', { name: 'Sign out' })).toBeInTheDocument()
     })
 
-    it('should not show Failed work orders to users without data admin permissions', () => {
-      const { queryByText } = render(
-        <UserContext.Provider
-          value={{
-            user: operativeManager,
-          }}
-        >
-          <Header serviceName={serviceName} />
-        </UserContext.Provider>
-      )
-
-      expect(queryByText('Failed work orders')).not.toBeInTheDocument()
-    })
-
-    it('should link Failed work orders for data admins', () => {
+    it('should link Failed work orders', () => {
       const { getByRole } = render(
         <UserContext.Provider
           value={{
-            user: dataAdmin,
+            user: operativeManager,
           }}
         >
           <Header serviceName={serviceName} />
@@ -59,7 +44,7 @@ describe('Header', () => {
       const { getByText, queryByRole } = render(
         <UserContext.Provider
           value={{
-            user: dataAdmin,
+            user: operativeManager,
           }}
         >
           <Header serviceName={serviceName} currentPage="failed-work-orders" />

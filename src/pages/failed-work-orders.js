@@ -1,5 +1,9 @@
 import FailedWorkOrdersPage from '@/components/FailedWorkOrdersPage'
-import { DATA_ADMIN_ROLE } from '@/utils/user'
+import {
+  OPERATIVE_MANAGER_ROLE,
+  WEEK_MANAGER_ROLE,
+  AUTHORISATIONS_MANAGER_ROLE,
+} from '@/utils/user'
 
 export const getServerSideProps = async (ctx) => {
   const { query } = ctx
@@ -12,6 +16,10 @@ export const getServerSideProps = async (ctx) => {
   }
 }
 
-FailedWorkOrdersPage.permittedRoles = [DATA_ADMIN_ROLE]
+FailedWorkOrdersPage.permittedRoles = [
+  OPERATIVE_MANAGER_ROLE,
+  WEEK_MANAGER_ROLE,
+  AUTHORISATIONS_MANAGER_ROLE,
+]
 
 export default FailedWorkOrdersPage
